@@ -1,0 +1,144 @@
+.dark-mode {
+  .mSupport_button {
+    border: 1px solid var(--mSupport-color-dark-mode);
+    background-color: var(--mSupport-color-dark-mode);
+    .bubble__icon {
+      background-color: var(--mSupport-color-dark-mode2);
+      color: var(--mSupport-color-light);
+      .bubble__icon--open {
+        color: var(--mSupport-color-light);
+      }
+    }
+    .bubble__icon--open {
+      color: var(--mSupport-color-dark-mode);
+    }
+    &.bubble-transparent .bubble__icon .bubble__icon--open {
+      color: var(--mSupport-color-dark-mode);
+    }
+    &:hover {
+      background-color: var(--mSupport-color-dark-mode2);
+      .bubble__icon {
+        background-color: var(--mSupport-color-dark-mode);
+        color: var(--mSupport-color-light);
+        .bubble__icon--open {
+          color: var(--mSupport-color-light);
+        }
+      }
+    }
+  }
+  .current-time {
+    color: var(--mSupport-color-light);
+  }
+  .mSupport__popup {
+    background-color: var(--mSupport-color-dark-primary);
+    &--header {
+      background-color: var(--mSupport-color-dark-mode);
+      .info {
+        &__name {
+          color: var(--mSupport-color-light);
+        }
+        &__title {
+          color: var(--mSupport-color-light);
+        }
+      }
+    }
+    &__content {
+      background-color: var(--mSupport-color-dark-primary);
+      .sms__text {
+        background-color: var(--mSupport-color-dark-secondary);
+        color: var(--mSupport-color-light);
+        &::before {
+          border-right: 15px solid var(--mSupport-color-dark-secondary);
+        }
+        .agent-message {
+          color: var(--mSupport-color-light);
+        }
+      }
+    }
+    .wcp-branding {
+      background-color: var(--mSupport-color-dark-secondary);
+    }
+  }
+  .mSupport__send-message {
+    background-color: var(--mSupport-color-dark-mode);
+    &:hover,
+    &:focus {
+      background-color: var(--mSupport-color-dark-mode2);
+    }
+  }
+  .mSupport-bubble.circle-bubble {
+    background-color: var(--mSupport-color-dark-mode);
+    &:hover {
+      background-color: var(--mSupport-color-dark-mode2);
+    }
+  }
+
+  .mSupport-multi__popup {
+    &--header {
+      background-color: var(--mSupport-color-dark-mode);
+    }
+    &__content {
+      background-color: var(--mSupport-color-dark-primary);
+      .user {
+        background-color: var(--mSupport-color-dark-secondary);
+        color: var(--mSupport-color-light);
+        .user__info--name,
+        .user__info--title,
+        .user__info--online,
+        .user__info--offline {
+          color: var(--mSupport-color-light);
+        }
+      }
+      .search {
+        input {
+          border: 1px solid var(--mSupport-color-dark-mode);
+          background-color: var(--mSupport-color-dark-secondary);
+          color: var(--mSupport-color-light);
+        }
+      }
+    }
+  }
+  .mSupport-scroll {
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--mSupport-color-dark-mode);
+    }
+    &::-webkit-scrollbar-track {
+      background: var(--mSupport-color-dark-secondary);
+    }
+  }
+  .mSupport--checkbox {
+    color: var(--mSupport-color-light);
+    label {
+      color: var(--mSupport-color-light);
+      a {
+        color: var(--mSupport-color-light);
+        text-decoration: none !important;
+      }
+    }
+  }
+  &.whatsapp_theme {
+    .mSupport-multi__popup {
+      background-color: var(--mSupport-color-dark-primary);
+      &__content {
+        background-color: unset;
+      }
+      #search-input {
+        background-color: var(--mSupport-color-dark-secondary);
+      }
+      &::before {
+        opacity: 1;
+      }
+    }
+    .mSupport__popup {
+      &__content {
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+  }
+  .mSupport__send-message.agent_input input {
+    background-color: var(--mSupport-color-dark-secondary);
+    color: var(--mSupport-color-light);
+  }
+}

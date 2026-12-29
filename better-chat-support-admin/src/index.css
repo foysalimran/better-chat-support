@@ -1,0 +1,484 @@
+/*
+ * `important`: WordPress core admin CSS (forms.css, common.css) styles bare
+ * elements with attribute selectors — `input[type=text]:focus` paints a blue
+ * border and box-shadow, and sets its own padding — which out-specify plain
+ * utility classes. Marking utilities !important (as Chat Help does) lets the
+ * design system win on our screens without per-element overrides.
+ */
+@import "tailwindcss" important;
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Better Chat Support admin theme.
+ *
+ * The shared ThemeAtelier admin palette — byte-for-byte the tokens Chat Help,
+ * Domain For Sale and Darkify ship: a neutral shadcn/ui (new-york) base whose
+ * `--primary` is ink (#16181d), not a brand hue. Selection, focus and primary
+ * buttons all read as ink; the product's own colour (Messenger blue) lives
+ * where it belongs — the Messenger mark in the header, the chat preview and
+ * the chart series — rather than on every active control. This is what makes
+ * the plugins read as one admin.
+ */
+:root {
+  --radius: 0.625rem; /* 10px — inputs/buttons; cards use rounded-xl (12px) */
+
+  --background: #f4f5f7; /* app background */
+  --foreground: #1a1d21; /* primary heading / near-black text */
+
+  --card: #ffffff;
+  --card-foreground: #1a1d21;
+
+  --popover: #ffffff;
+  --popover-foreground: #1a1d21;
+
+  --primary: #16181d; /* ink — buttons, toggle ON, selected, focus */
+  --primary-foreground: #ffffff;
+
+  --secondary: #f1f2f4; /* chips / section chips */
+  --secondary-foreground: #1a1d21;
+
+  --muted: #f1f2f4; /* pill bg / inset fills */
+  --muted-foreground: #697180; /* muted body / secondary text */
+
+  --accent: #eef0f2; /* hover fills */
+  --accent-foreground: #1a1d21;
+
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+
+  --border: #e6e8eb; /* card border */
+  --input: #d5d9e0; /* control/input border */
+  --ring: #16181d; /* focus ring */
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* Scope all styles to our admin wrapper to avoid WP admin conflicts */
+.mcs-admin-wrap *,
+.mcs-admin-wrap *::before,
+.mcs-admin-wrap *::after {
+  box-sizing: border-box;
+}
+
+/*
+ * wp-admin embedding. This stylesheet is bundled into the admin JS, which is
+ * only enqueued on the plugin's own screens, so these overrides never leak to
+ * the rest of wp-admin.
+ *
+ * The app is full-bleed: it fills the admin content area edge to edge and each
+ * page supplies its own gutters (px-4 sm:px-6), so the header band and the WP
+ * content column line up exactly.
+ */
+#wpcontent {
+  padding-left: 0 !important;
+}
+
+#wpbody-content {
+  padding-bottom: 0 !important;
+}
+
+/*
+ * Sticky footer. The WP admin footer (#wpfooter) is pinned to the bottom of
+ * #wpwrap (its positioned ancestor). Making the app fill the viewport below the
+ * admin bar — and no more — keeps short pages exactly one screen tall (no
+ * scrollbar) with the footer at the bottom, while tall pages grow past it.
+ */
+#wpwrap {
+  position: relative;
+}
+
+#mcs_react {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 32px); /* viewport minus the 32px admin bar */
+}
+
+@media (max-width: 782px) {
+  /* The admin bar is 46px tall on small screens. */
+  #mcs_react {
+    min-height: calc(100vh - 46px);
+  }
+}
+
+/*
+ * Seamless chrome below the app. When the WP admin menu is taller than the
+ * viewport, WordPress stretches #wpwrap past the app's viewport-fill and the
+ * page scrolls — core behaviour on every admin screen. Recolour the content
+ * column to the app background so that overflow reads as part of the page
+ * instead of an empty two-tone band. (Dark mode does the same further down.)
+ */
+#wpcontent,
+#wpbody,
+#wpbody-content {
+  background-color: var(--background);
+}
+
+/*
+ * Sticky header. On desktop the wp-admin bar is position:fixed (32px tall), so
+ * the header must stick BELOW it — otherwise it scrolls up under the admin bar
+ * and disappears. On <=782px the admin bar is position:absolute (it scrolls
+ * away), so the header sticks to the very top.
+ */
+#mcs_react .mcs-app-header {
+  position: sticky;
+  top: 32px;
+  z-index: 30;
+  background-color: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+@media screen and (max-width: 782px) {
+  #mcs_react .mcs-app-header {
+    top: 0;
+  }
+}
+
+/*
+ * ── Settings shell (FloatingChat.jsx / Settings.jsx) ────────────────────────
+ *
+ * The settings card sits flush against the WP admin chrome and the PAGE
+ * scrolls; the rail and the toolbar stay put by sticking to the viewport
+ * rather than by locking the shell's height (the Chat Help arrangement — the
+ * one the Live Preview column's scroll math is built around).
+ *
+ * `--mcs-chrome` is the fixed chrome above the page: the 32px wp-admin bar
+ * plus this app's own 64px header. At <=782px the admin bar scrolls away and
+ * only the header's 64px remains.
+ */
+@media screen and (min-width: 783px) {
+  #mcs_react {
+    --mcs-chrome: 96px;
+  }
+}
+
+@media screen and (max-width: 782px) {
+  #mcs_react {
+    --mcs-chrome: 64px;
+  }
+}
+
+/* The section toolbar (title + preview toggle + Save) sticks directly below
+   the app header, level with the rail's own header beside it. */
+#mcs_react .mcs-below-header {
+  position: sticky;
+  top: var(--mcs-chrome);
+  z-index: 20;
+}
+
+/*
+ * The section rail owns exactly one viewport below the chrome (`height`, not
+ * `min-height`), so its header stays pinned while the nav list scrolls INSIDE
+ * it (`.mcs-rail-scroll`). Sticky positioning and internal scrolling live on
+ * two different elements: a sticky box that is also its own scroll container
+ * is a known wheel-scroll hit-testing trouble spot across browsers.
+ */
+@media screen and (min-width: 768px) {
+  #mcs_react .mcs-rail-sticky {
+    position: sticky;
+    top: var(--mcs-chrome);
+    align-self: flex-start;
+    height: calc(100vh - var(--mcs-chrome));
+  }
+}
+
+/* The rail's scrolling nav list — slim and theme-aware, painted only while it
+   overflows. */
+#mcs_react .mcs-rail-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  overscroll-behavior: contain;
+}
+
+/* Keeps a short section (two fields) from leaving the rail's own column
+   ending in mid-air above a band of empty page. */
+@media screen and (min-width: 783px) {
+  #mcs_react .mcs-settings-row {
+    min-height: calc(100vh - var(--mcs-chrome));
+  }
+}
+
+/*
+ * WordPress forms.css forces `min-height: 40px` on every admin <input>, which
+ * inflates the shadcn <Input> past its h-9 (36px) and leaves text fields taller
+ * than the selects and buttons beside them. Let the component's height win.
+ */
+#mcs_react [data-slot="input"] {
+  min-height: 0;
+}
+
+/* Smooth page content transitions */
+#mcs_react main {
+  transition: opacity 0.15s ease-out;
+}
+
+/* Tailwind's default button reset inside the admin wrapper */
+.mcs-admin-wrap button {
+  cursor: pointer;
+}
+
+.mcs-admin-wrap h1,
+.mcs-admin-wrap h2,
+.mcs-admin-wrap h3,
+.mcs-admin-wrap h4,
+.mcs-admin-wrap h5,
+.mcs-admin-wrap h6 {
+  color: var(--foreground);
+}
+
+.mcs-admin-wrap *,
+.mcs-admin-wrap *::before,
+.mcs-admin-wrap *::after {
+  border-color: var(--border);
+}
+
+/*
+ * Theme-aware form controls. WordPress core forms.css sets a hard
+ * background-color/color on every admin input/textarea/select with
+ * `input[type=...]` specificity, which beats Tailwind's bg-transparent/
+ * text-foreground classes — so in dark mode fields stay white. Re-assert the
+ * theme variables here (scoped to the app wrapper, so specificity wins) so
+ * controls follow light/dark like everything else. Native checkbox/radio/
+ * range/color/file keep their own styling.
+ */
+.mcs-admin-wrap
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+    [type="color"]
+  ):not([type="file"]),
+.mcs-admin-wrap textarea,
+.mcs-admin-wrap select {
+  background-color: transparent;
+  color: var(--foreground);
+  border-color: var(--input);
+}
+
+.mcs-admin-wrap input::placeholder,
+.mcs-admin-wrap textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+/*
+ * The same treatment for PORTALLED UI. Dropdown panels and popovers render
+ * into <body>, outside `.mcs-admin-wrap`, so the wrapper-scoped rules above
+ * never reach them and WordPress core's `input{background:#fff}` wins — a
+ * glaring white search box inside an otherwise dark panel. While dark mode is
+ * on, apply it page-wide; this stylesheet only loads on the plugin's own
+ * screens, and the surrounding admin chrome is dark there anyway.
+ */
+.dark
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+    [type="color"]
+  ):not([type="file"]),
+.dark textarea,
+.dark select {
+  background-color: transparent;
+  color: var(--foreground);
+  border-color: var(--input);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+/*
+ * Checkboxes and radios. `color-scheme: dark` would normally hand these to the
+ * UA's dark rendering, but WordPress core paints them explicitly
+ * (`background: #fff; border-color: #8c8f94`), which wins and leaves bright
+ * white squares on every dark surface. Re-assert the theme surface; core still
+ * draws its own tick/dot on top, which stays legible against it.
+ */
+.dark input[type="checkbox"],
+.dark input[type="radio"] {
+  background: var(--card);
+  border-color: var(--input);
+}
+
+.mcs-admin-wrap select option {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
+
+/*
+ * wp-admin adds a global box-shadow "focus ring" to a:focus / button:focus
+ * (common.css) that shows through even with Tailwind's focus:outline-none.
+ * Neutralize it here; shadcn's own focus-visible rings are !important and
+ * still win where components intend to show them.
+ */
+.mcs-admin-wrap a:focus,
+.mcs-admin-wrap button:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+/*
+ * Tell the browser to render NATIVE controls dark too. Range tracks, checkbox
+ * and radio glyphs, the time/date picker popups and the scrollbars are painted
+ * by the UA, not by our CSS — without this they stay light-mode bright against
+ * the dark surfaces (most visibly the slider track and the Availability
+ * time inputs). This stylesheet only loads on the plugin's own screens.
+ */
+.dark {
+  color-scheme: dark;
+}
+
+/*
+ * Dark mode chrome. The `.dark` class is set on <html>, but the surrounding
+ * wp-admin chrome (body, content column, footer) keeps WordPress's light
+ * background, which shows around the app (e.g. below the admin footer). This
+ * stylesheet only loads on our screens, so it's safe to recolor that chrome
+ * while dark mode is active. Light mode and other admin pages are untouched.
+ */
+.dark body.wp-admin,
+.dark #wpwrap,
+.dark #wpcontent,
+.dark #wpbody,
+.dark #wpbody-content {
+  background-color: var(--background);
+}
+
+/*
+ * Hide the WP admin footer (the review prompt + "Get Version x.y") on our
+ * screens, as Chat Help does. The app fills the viewport and paints its own
+ * ground, so a strip of default wp-admin chrome under it reads as a seam — and
+ * it overlapped the settings rail's pinned "Get Help" row. Safe un-scoped:
+ * this stylesheet only loads on the plugin's own screens.
+ */
+#wpfooter {
+  display: none;
+}
+
+.dark input[type="time"]::-webkit-calendar-picker-indicator,
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+/*
+ * Mobile nav sheet. Radix portals it to <body>, where it's position:fixed with
+ * inset-y-0 (top:0). The wp-admin bar (#wpadminbar) is fixed on top of that,
+ * so the first menu items would hide behind it. Offset the sheet below the
+ * admin bar using WordPress's own heights (32px desktop, 46px at <=782px).
+ * Intentionally global (not scoped to the app wrapper) since the sheet lives
+ * outside it; safe because this stylesheet only loads on our admin screens.
+ */
+.mcs-mobile-nav {
+  margin-top: 32px !important;
+  bottom: auto !important;
+  height: calc(100% - 32px) !important;
+}
+
+@media screen and (max-width: 782px) {
+  .mcs-mobile-nav {
+    margin-top: 46px !important;
+    height: calc(100% - 46px) !important;
+  }
+}
+
+/*
+ * Live Preview "refreshing" bar. A reload after the first paint keeps the
+ * existing frame visible and runs this thin indeterminate sweep across the top
+ * of the stage — so tweaking a setting reads as "refreshing", not "blanked
+ * out". A single segment sweeps left→right on a track, sized/positioned in %.
+ */
+@keyframes mcs-preview-progress {
+  0% {
+    left: -35%;
+    width: 35%;
+  }
+  60% {
+    left: 100%;
+    width: 45%;
+  }
+  100% {
+    left: 100%;
+    width: 45%;
+  }
+}
+
+.mcs-preview-progress-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--primary);
+  animation: mcs-preview-progress 1.1s ease-in-out infinite;
+}
+
+/* Smooth page content transitions, matching the rest of the shell's animations. */
+.mcs-admin-wrap {
+  transition: background-color 0.15s ease-out;
+}
+
+/*
+ * Dropdowns, selects, popovers and sheets are portaled to <body>, outside
+ * `.mcs-admin-wrap`, so the focus-ring reset above cannot reach them. Radix
+ * moves focus to an item as you hover it, which made wp-admin's blue ring
+ * trace the hovered menu row.
+ */
+[data-slot="dropdown-menu-content"] :is(a, button):focus,
+[data-slot="popover-content"] :is(a, button):focus,
+[data-slot="sheet-content"] :is(a, button):focus,
+[data-slot="dropdown-menu-item"]:focus {
+  box-shadow: none;
+  outline: none;
+}

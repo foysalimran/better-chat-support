@@ -1,0 +1,49 @@
+{
+  "name": "better-chat-support",
+  "version": "3.1.2",
+  "description": "Can easily create Bubble & buttons for messenger chat in any WordPress site. Gutenberg, Elementor and shortcodes supported.",
+  "main": "index.js",
+  "scripts": {
+    "watch:sass": "sass src/Frontend/assets/sass/mSupport-main.scss src/Frontend/assets/css/mSupport-main.css -w",
+    "start": "npm-run-all watch:sass",
+    "build": "gulp",
+    "rm-lang": "rm ./languages/better-chat-support.pot || echo \"No better-chat-support yet\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foysalimran/better-chat-support.git"
+  },
+  "keywords": [
+    "wordpress",
+    "messenger",
+    "chat",
+    "live-chat"
+  ],
+  "author": "ThemeAtelier",
+  "license": "GPL-2.0+",
+  "bugs": {
+    "url": "https://github.com/foysalimran/better-chat-support/issues"
+  },
+  "homepage": "https://github.com/foysalimran/better-chat-support#readme",
+  "devDependencies": {
+    "gulp": "^4.0.2",
+    "gulp-clean": "^0.4.0",
+    "gulp-clean-css": "^4.3.0",
+    "gulp-cssnano": "^2.1.3",
+    "gulp-install": "^1.1.0",
+    "gulp-notify": "^4.0.0",
+    "gulp-plumber": "^1.2.1",
+    "gulp-rename": "^2.0.0",
+    "gulp-sass": "^5.0.0",
+    "gulp-sourcemaps": "^3.0.0",
+    "gulp-wp-pot": "^2.4.3",
+    "gulp-zip": "^4.2.0",
+    "sass": "^1.44.0"
+  },
+  "dependencies": {
+    "gulp-rtlcss": "^2.0.0",
+    "gulp-uglify": "^3.0.2",
+    "gulp-update-version": "^1.0.2",
+    "npm-run-all": "^4.1.5"
+  }
+}

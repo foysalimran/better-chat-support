@@ -1,0 +1,76 @@
+.night-mode {
+  .mSupport-multi__popup {
+    background-color: var(--mSupport-color-dark-primary);
+    .user {
+      background-color: var(--mSupport-color-dark-secondary);
+      color: var(--mSupport-color-light);
+    }
+    .search {
+      input {
+        background-color: var(--mSupport-color-dark-secondary);
+        color: var(--mSupport-color-light);
+      }
+    }
+    &__content {
+      .user__info--name,
+      .user__info--title {
+        color: var(--mSupport-color-light);
+      }
+    }
+  }
+  .mSupport--checkbox {
+    label {
+      color: var(--mSupport-color-light);
+      a {
+        color: var(--mSupport-color-light);
+        text-decoration: none !important;
+      }
+    }
+  }
+  .mSupport__popup {
+    background-color: var(--mSupport-color-dark-primary);
+    &--header {
+      .info {
+        &__name {
+          color: var(--mSupport-color-light);
+        }
+        &__title {
+          color: var(--mSupport-color-light);
+        }
+      }
+    }
+    .sms__text {
+      background-color: var(--mSupport-color-dark-secondary);
+      color: var(--mSupport-color-light);
+      &::before {
+        border-right-color: var(--mSupport-color-dark-secondary);
+      }
+      .agent-message {
+        color: var(--wHelp-color-light);
+      }
+    }
+    .current-time {
+      color: var(--mSupport-color-light);
+    }
+  }
+  .mSupport-scroll {
+    &::-webkit-scrollbar-track {
+      background-color: var(--mSupport-color-dark-secondary);
+    }
+  }
+  .mSupport--checkbox {
+    color: var(--mSupport-color-light);
+  }
+
+  &.custom_theme {
+    .mSupport-multi__popup {
+      background-color: var(--mSupport-color-dark-primary);
+      #search-input {
+        background-color: var(--mSupport-color-dark-secondary);
+      }
+      &::before {
+        opacity: 0.8
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+# Files that must NOT reach WordPress.org SVN.
+# Used by 10up/action-wordpress-plugin-deploy and -asset-update (rsync --exclude-from).
+# Note: src/ is the PHP plugin code and MUST ship. The React source is better-chat-support-admin/.
+# Keep /build anchored: a bare "build" would also strip src/Frontend/blocks/build, which ships.
+
+# Repo / CI
+/.git
+/.github
+/.wordpress-org
+.distignore
+.gitignore
+.gitattributes
+.DS_Store
+.env
+
+# Build tooling and sources (built output is committed and ships)
+/node_modules
+/better-chat-support-admin
+/bin
+/gulpfile.js
+/package.json
+/package-lock.json
+/yarn.lock
+/composer.lock
+*.map
+*.log
+
+# Sass sources (compiled CSS ships)
+/src/Frontend/assets/sass
+
+# Gutenberg block sources (block build/ ships)
+/src/Frontend/blocks/src
+/src/Frontend/blocks/node_modules
+/src/Frontend/blocks/package.json
+/src/Frontend/blocks/package-lock.json
+/src/Frontend/blocks/yarn.lock
+
+# Vite leftovers next to the React bundle
+/src/Admin/assets/vite.svg
+/src/Admin/assets/js/vite.svg
+/src/Admin/assets/js/index.html
+
+# gulp packaging output (not runtime code)
+/build
+*.zip
+
+# Docs and notes
+/README.md
+/readme.md
+/claude.md
+/CLAUDE.md
+/RELEASING.md
+/docs
+/tests
+/widget

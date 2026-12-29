@@ -1,0 +1,215 @@
+:root {
+  --mSupport-color-primary: #0084ff;
+  --mSupport-color-dark-primary: #0d1321;
+  --mSupport-color-secondary: #0066ff;
+  --mSupport-color-dark-secondary: #161e2e;
+  --mSupport-color-active: #26c281;
+  --mSupport-color-inactive: #f1a528;
+  --mSupport-color-offline: #a4a4a4;
+  --mSupport-color-message: #f1f0f0;
+  --mSupport-color-light: #ffffff;
+  --mSupport-color-dark: #222;
+  --mSupport-color-dark-mode: #006289;
+  --mSupport-color-dark-mode2: #0b5572;
+  --mSupport-shadow: 0 7px 15px 1px rgb(55 62 70 / 7%);
+  --custom-theme-bg: '../assets/images/messenger_theme_background.jpg';
+}
+
+[class*="mSupport"] * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+// Header close (×) button — sits in the top-right corner of the popup header
+// (Header & Footer → "Show Close Icon"), giving visitors a second, more obvious
+// way to dismiss the widget besides re-clicking the floating bubble.
+.mSupport-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: var(--mSupport-color-light);
+  cursor: pointer;
+  transition: background-color 0.2s;
+  z-index: 2;
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+  }
+}
+
+// Default (built-in) agent avatar — shows the agent's initials instead of a
+// static placeholder photo. Base colors are a solid primary/white pairing so
+// every browser gets a readable circle; the color-mix() block upgrades that
+// to a soft tinted look in browsers that support it, without needing a JS/PHP
+// color-blend fallback.
+.mSupport_avatar_initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  background-color: var(--mSupport-color-primary);
+  color: var(--mSupport-color-light);
+}
+@supports (background-color: color-mix(in srgb, red 50%, white)) {
+  .mSupport_avatar_initials {
+    background-color: color-mix(in srgb, var(--mSupport-color-primary) 15%, white);
+    color: var(--mSupport-color-primary);
+  }
+}
+.dark-mode,
+.night-mode {
+  .mSupport_avatar_initials {
+    background-color: var(--mSupport-color-primary);
+    color: var(--mSupport-color-dark-primary);
+  }
+}
+@supports (background-color: color-mix(in srgb, red 50%, white)) {
+  .dark-mode,
+  .night-mode {
+    .mSupport_avatar_initials {
+      background-color: color-mix(in srgb, var(--mSupport-color-primary) 30%, black);
+      color: var(--mSupport-color-primary);
+    }
+  }
+}
+
+.mSupport-scroll {
+  max-height: 295px;
+  overflow-y: scroll;
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background-color: var(--mSupport-color-message);
+    margin-block: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--mSupport-color-primary);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    opacity: 0.2;
+  }
+}
+.agent_form {
+  display: none;
+}
+.back_to_list {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #00000040;
+  color: #ffffffe3;
+  border-radius: 3px;
+  font-size: 25px;
+  cursor: pointer;
+}
+.agent_loading_form {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  justify-content: center;
+}
+.mSupport_bubble {
+  .mSupport__send-message {
+    &.agent_input {
+      background-color: var(--mSupport-color-message);
+      padding: 0;
+      &:hover {
+        background-color: var(--mSupport-color-message);
+      }
+      input {
+        width: 100%;
+        padding: 10px 45px 10px 12px;
+        background-color: var(--mSupport-color-message);
+        border: 1px solid transparent;
+        border-radius: 30px;
+        font-size: 16px;
+        line-height: 16px;
+        &:hover,
+        &:focus {
+          outline: none;
+          border: 1px solid var(--mSupport-color-primary);
+        }
+        &.error {
+          border-color: red;
+        }
+      }
+      label.error {
+        display: none !important;
+      }
+      i {
+        font-size: 20px;
+        margin: 0;
+      }
+      button.send_agent_with_input {
+        position: absolute;
+        width: 35px;
+        height: 35px;
+        left: auto;
+        right: 5px;
+        color: var(--text-color);
+        background-color: var(--mSupport-color-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 1px solid transparent;
+        cursor: pointer;
+        &:hover {
+          background-color: var(--mSupport-color-secondary);
+          color: var(--text-hover-color);
+        }
+      }
+    }
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #eeeeeed9 25%,
+    #dddddde6 37%,
+    #eeeeeed9 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+  border-radius: 6px;
+}
+.skeleton.line {
+  height: 100%;
+  width: 100%;
+}
+/* Animation */
+@keyframes skeleton-loading {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}

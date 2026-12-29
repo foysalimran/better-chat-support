@@ -1,0 +1,3 @@
+/* Availability wheel picker — hide native scrollbar for clean wheel appearance */
+.mcs-wheel { scrollbar-width: none; -ms-overflow-style: none; }
+.mcs-wheel::-webkit-scrollbar { display: none; }
