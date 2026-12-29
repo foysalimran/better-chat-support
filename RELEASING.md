@@ -1,30 +1,5 @@
 # Releasing Better Chat Support
 
-## First release only
-
-`deploy.yml` still has `dry-run: true`, so the first tag deploys nothing to WordPress.org.
-Delete this section once the first release is live.
-
-1. Follow the steps below up to pushing the tag.
-2. Check the log (Actions → run → Deploy → expand Deploy to WordPress.org):
-   - `Using .distignore`, with no `E170001`
-   - no `D` lines
-   - `M` only on files you expected to change
-   - `A` for `vendor/composer/LICENSE`
-   - `Dry run: Files not committed.` at the end
-3. Turn off dry run:
-   ```bash
-   sed -i '' '/dry-run: true/d' .github/workflows/deploy.yml
-   git add .github/workflows/deploy.yml
-   git commit -m "Turn off deploy dry run"
-   git push origin main
-   ```
-4. Delete the draft GitHub release, then re-tag, replacing `X` with the version:
-   ```bash
-   git tag -d X && git push origin :refs/tags/X && git tag X && git push origin X
-   ```
-5. The log should end with `Committed revision`. Check the plugin page on wordpress.org, then publish the draft release.
-
 ## Every release
 
 Pushing a version tag deploys to WordPress.org (`.github/workflows/deploy.yml`).
@@ -45,15 +20,26 @@ CI does not build anything. It ships the committed files, minus `.distignore`.
    ```bash
    git add -A
    ```
-4. **Commit, tag (no `v` prefix) and push.** The commit message must start with `Release `:
+4. **Release.** Commit on a release branch and push it. `main` only takes pull requests, and only when `php74` is green. Open a pull request into `main` titled `Release X.Y.Z`, and merge it with a commit message that starts with `Release `:
+
    ```bash
-   git commit -m "Release 2.6.2"
-   git tag 2.6.2
-   git push origin main --tags
+   gh pr merge <number> --merge --subject "Release X.Y.Z"
    ```
+
+   Wait until `php74` is green on `main` too, then tag that commit (no `v` prefix). Only the repository owner can push tags. Pushing the tag starts the release:
+
+   ```bash
+   git switch main && git pull
+   git tag X.Y.Z && git push origin X.Y.Z
+   ```
+
 5. Watch the Actions tab. The GitHub Release is created as a **draft**; publish it when ready.
    Confirm the release email if Release Confirmation is on.
 
 Between releases, changes to `readme.txt` or `.wordpress-org/` (screenshots, banners, "Tested up to")
 are pushed by `wporg-assets.yml`. It refuses to run if `main` has unreleased code, so release first.
 Never change `Stable tag:` outside a release commit.
+
+## This repository is public
+
+Never commit customer details, passwords, server names, internal plans or private email addresses. Commit with GitHub's hidden `@users.noreply.github.com` address.
