@@ -169,6 +169,11 @@ class Widget
                 'download'        => __('Download', 'better-chat-support'),
                 'department'      => __('Department', 'better-chat-support'),
                 'departmentPick'  => __('Choose…', 'better-chat-support'),
+                'person'          => __('Talk to a person', 'better-chat-support'),
+                'emailAsk'        => __('Leave your email, so our answer reaches you if you close this page.', 'better-chat-support'),
+                'emailSave'       => __('Save', 'better-chat-support'),
+                'emailSkip'       => __('No thanks', 'better-chat-support'),
+                'emailSaved'      => __("Thanks! We'll email you our answer.", 'better-chat-support'),
             ],
         ];
 

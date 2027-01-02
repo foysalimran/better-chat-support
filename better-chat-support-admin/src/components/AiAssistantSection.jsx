@@ -8,6 +8,7 @@ import ButtonSetField from "./fields/ButtonSetField";
 import SettingsCards, { SectionHeading } from "@/components/settings/SettingsCards";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import UnansweredQuestions from "./UnansweredQuestions";
 import { useToast } from "@/hooks/use-toast";
 import { chatApi } from "@/lib/chatApi";
 import { __ } from "../utils/i18n";
@@ -70,7 +71,7 @@ export default function AiAssistantSection({ ai }) {
 
   return (
     <SettingsCards>
-      <FormField label={__("AI assistant")} help={__("Answers new chats from your own content. It stops as soon as a person replies, and hands off when it isn't sure – then your team gets the usual email.")}>
+      <FormField label={__("AI assistant")} help={__("Answers new chats from your own content. A question it isn't sure about goes to your team, with the usual email. It stops as soon as a person replies.")}>
         <SwitcherField value={!!form.enabled} onChange={(v) => set("enabled", v)} labelOn="On" labelOff="Off" />
       </FormField>
       <FormField label={__("Provider")}>
@@ -109,6 +110,17 @@ export default function AiAssistantSection({ ai }) {
       <FormField label={__("Hand-off message")} help={__("What the assistant says when it passes the chat to your team.")}>
         <TextField value={form.handoff_message} onChange={(v) => set("handoff_message", v)} />
       </FormField>
+      {/* These two came with Pro 3.2; an older Pro doesn't send them. */}
+      {form.away_message !== undefined && (
+        <FormField label={__("Hand-off message outside business hours")} help={__("{back} becomes your next opening time, for example “tomorrow at 9:00 am (CET)”. Leave it empty to always use the message above. Set your hours under Business Hours.")}>
+          <TextField value={form.away_message} onChange={(v) => set("away_message", v)} />
+        </FormField>
+      )}
+      {form.person_button !== undefined && (
+        <FormField label={__("“Talk to a person” button")} help={__("Shown in the chat once the assistant has answered. A click stops the assistant and alerts your team.")}>
+          <SwitcherField value={!!form.person_button} onChange={(v) => set("person_button", v)} labelOn="On" labelOff="Off" />
+        </FormField>
+      )}
       <FormField label={__("Daily token limit")} help={`${__("Used today")}: ${data.usage?.tokens_today ?? 0}. ${__("When reached, chats go straight to your team. 0 means no limit.")}`}>
         <TextField type="number" value={String(form.daily_token_limit)} onChange={(v) => set("daily_token_limit", Number(v))} />
       </FormField>
@@ -119,6 +131,13 @@ export default function AiAssistantSection({ ai }) {
         <p className="m-0 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
           {__("Last error from your AI provider")}: {data.error.message}
         </p>
+      )}
+
+      {Array.isArray(data.unanswered) && (
+        <SectionHeading title={`${__("Questions it couldn't answer")}${data.unanswered.length ? ` (${data.unanswered.length})` : ""}`} />
+      )}
+      {Array.isArray(data.unanswered) && (
+        <UnansweredQuestions items={data.unanswered} onAnswer={ai.answer} onDismiss={ai.dismiss} />
       )}
 
       <SectionHeading title="Try it" />

@@ -88,3 +88,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--bcs-color); out
 .linkish:focus-visible { outline: 3px solid var(--bcs-color); outline-offset: 2px; border-radius: 2px; }
 .linkish:disabled { opacity: .6; cursor: default; }
 .transcript-ask { margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+
+/* "Talk to a person" while an assistant answers, and "leave your email" (3.2) */
+.person { display: flex; justify-content: center; padding: 8px 12px 0; background: #fff; border-top: 1px solid #eceef1; }
+.person + .composer { border-top: 0; }
+.person-btn { border: 1px solid #d5d8de; background: #fff; color: #222; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.person-btn:hover { border-color: var(--bcs-color); }
+.person-btn:disabled { opacity: .6; cursor: default; }
+.email-ask { margin: 12px 0 0; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid #e3e5e9; display: flex; flex-direction: column; gap: 10px; }

@@ -44,10 +44,18 @@ export function useAiSettings() {
 
   const reindex = useCallback(() => chatApi("/pro/ai/reindex", { method: "POST" }).then(setData), []);
 
+  /** Add an answer to the FAQ (Pro 3.2). Other unsaved changes in the form are kept. */
+  const answer = useCallback((id, question, text) =>
+    chatApi(`/pro/ai/unanswered/${id}`, { method: "POST", body: { question, answer: text } }).then((d) => {
+      setForm((f) => ({ ...f, faq: f.faq === data?.settings?.faq ? d.settings.faq : `${f.faq.trimEnd()}\n\n${d.added}`.trim() }));
+      setData(d);
+    }), [data]);
+  const dismiss = useCallback((id) => chatApi(`/pro/ai/unanswered/${id}`, { method: "DELETE" }).then(setData), []);
+
   return {
     isPro: IS_PRO,
     ready: IS_PRO && !!form,
     canReset: !!data?.defaults,
-    data, form, set, key, setKey, saving, dirty, save, reset, reindex,
+    data, form, set, key, setKey, saving, dirty, save, reset, reindex, answer, dismiss,
   };
 }

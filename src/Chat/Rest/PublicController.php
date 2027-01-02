@@ -82,6 +82,18 @@ class PublicController
             'permission_callback' => [$this, 'can_send'],
             'args'                => ['email' => ['type' => 'string', 'default' => '']],
         ]);
+        register_rest_route(self::NS, '/chat/conversations/' . $uuid . '/person', [
+            'methods'             => 'POST',
+            'callback'            => [$this, 'person'],
+            'permission_callback' => [$this, 'can_send'],
+            'args'                => ['after' => ['type' => 'integer', 'default' => 0, 'minimum' => 0]],
+        ]);
+        register_rest_route(self::NS, '/chat/conversations/' . $uuid . '/email', [
+            'methods'             => 'POST',
+            'callback'            => [$this, 'email'],
+            'permission_callback' => [$this, 'can_send'],
+            'args'                => ['email' => ['type' => 'string', 'required' => true]],
+        ]);
         register_rest_route(self::NS, '/chat/conversations/' . $uuid . '/files', [
             'methods'             => 'POST',
             'callback'            => [$this, 'upload'],
@@ -369,6 +381,48 @@ class PublicController
         }
         $sent = Transcript::send($conversation, 'visitor');
         return is_wp_error($sent) ? $sent : $this->no_store(new WP_REST_Response(['ok' => true]));
+    }
+
+    /** "Talk to a person": the add-on that answers automatically steps back and tells the team. @since 3.2.0 */
+    public function person(WP_REST_Request $request)
+    {
+        $conversation = $request['_conversation'];
+        if ('spam' !== $conversation['status']) {
+            if (empty(Format::conversation_for_visitor($conversation)['person'])) {
+                return new WP_Error('bcs_person_told', __('Our team already has this chat.', 'better-chat-support'), ['status' => 409]);
+            }
+            /**
+             * Fires when a visitor clicks "Talk to a person".
+             *
+             * @param array $conversation Conversation row.
+             * @since 3.2.0
+             */
+            do_action('better_chat_support_person_requested', $conversation);
+        }
+        return $this->messages($this->refreshed($request));
+    }
+
+    /** The visitor leaves an email address, asked for because the chat waits for the team. Only when they gave none. @since 3.2.0 */
+    public function email(WP_REST_Request $request)
+    {
+        $conversation = $request['_conversation'];
+        if ('spam' === $conversation['status']) {
+            return $this->no_store(new WP_REST_Response(['ok' => true]));
+        }
+        if (empty(Format::conversation_for_visitor($conversation)['ask_email'])) {
+            return new WP_Error('bcs_has_email', __('We already have an email address for this chat.', 'better-chat-support'), ['status' => 409]);
+        }
+        $email = trim((string) $request['email']);
+        if (! is_email($email) || ! Store::set_contact_email((int) $conversation['contact_id'], $email)) {
+            return new WP_Error('bcs_bad_email', __('Please enter a valid email address.', 'better-chat-support'), ['status' => 400]);
+        }
+        return $this->no_store(new WP_REST_Response(['ok' => true]));
+    }
+
+    private function refreshed(WP_REST_Request $request): WP_REST_Request
+    {
+        $request->set_param('_conversation', Store::get_conversation((int) $request['_conversation']['id']) ?: $request['_conversation']);
+        return $request;
     }
 
     public function read(WP_REST_Request $request): WP_REST_Response

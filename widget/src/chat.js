@@ -236,6 +236,44 @@ function TranscriptLink({ cfg, session, emit }) {
     error ? h("small", { class: "error", role: "alert" }, " " + error) : null);
 }
 
+// Pages cached before an update may carry a config without the newest texts.
+const TEXT_3_2 = {
+  person: "Talk to a person",
+  emailAsk: "Leave your email, so our answer reaches you if you close this page.",
+  emailSave: "Save",
+  emailSkip: "No thanks",
+  emailSaved: "Thanks! We'll email you our answer.",
+};
+const text = (cfg, key) => cfg.i18n[key] || TEXT_3_2[key];
+
+/** The chat waits for the team and has no email address: offer to leave one. */
+function EmailAsk({ cfg, session, onDone }) {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const save = (e) => {
+    e.preventDefault();
+    if (!EMAIL_RE.test(email.trim())) return setError(cfg.i18n.errorEmail);
+    setBusy(true);
+    setError("");
+    api(cfg, "conversations/" + session.id + "/email", { method: "POST", token: session.token, body: { email: email.trim() } })
+      .then(() => onDone(true))
+      .catch((err) => {
+        if (err.code === "bcs_has_email") return onDone(true); // Left in another tab.
+        setBusy(false);
+        setError(err.status === 429 ? cfg.i18n.errorRate : err.status ? err.message : cfg.i18n.errorGeneric);
+      });
+  };
+  return h("form", { class: "email-ask", noValidate: true, onSubmit: save },
+    h("label", { class: "field" + (error ? " invalid" : "") },
+      h("span", null, text(cfg, "emailAsk")),
+      h("input", { type: "email", autocomplete: "email", placeholder: cfg.i18n.email, value: email, onInput: (e) => { setEmail(e.target.value); setError(""); }, "aria-invalid": !!error }),
+      error ? h("small", { role: "alert" }, error) : null),
+    h("div", { class: "rate-row" },
+      h("button", { type: "button", class: "rate-skip", disabled: busy, onClick: () => onDone(false) }, text(cfg, "emailSkip")),
+      h("button", { type: "submit", class: "primary", disabled: busy }, text(cfg, "emailSave"))));
+}
+
 function App({ cfg, store }) {
   const [open, setOpen] = useState(store.open);
   const preview = !!cfg.preview;
@@ -244,6 +282,10 @@ function App({ cfg, store }) {
   const [status, setStatus] = useState("open");
   const [rating, setRating] = useState(null);
   const [rated, setRated] = useState(false); // Rated in this window: show a thank-you.
+  const [person, setPerson] = useState(false); // An assistant is answering: offer "Talk to a person".
+  const [asking, setAsking] = useState(false); // That request is on its way.
+  const [askEmail, setAskEmail] = useState(false);
+  const [emailSaved, setEmailSaved] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -271,6 +313,17 @@ function App({ cfg, store }) {
     setMessages([]);
     lastId.current = 0;
     loaded.current = false;
+    setPerson(false);
+    setAskEmail(false);
+    setEmailSaved(false);
+  };
+
+  // What the server says about the chat as a whole.
+  const applyConversation = (c) => {
+    setStatus(c ? c.status : "open");
+    setRating(c ? c.rating || null : null);
+    setPerson(!!(c && c.person));
+    setAskEmail(!!(c && c.ask_email));
   };
 
   const merge = useCallback((incoming) => {
@@ -294,8 +347,7 @@ function App({ cfg, store }) {
       api(cfg, "conversations/" + session.id + "/messages?after=" + lastId.current, { token: session.token })
         .then((d) => {
           if (stop) return;
-          setStatus(d.conversation ? d.conversation.status : "open");
-          setRating(d.conversation ? d.conversation.rating || null : null);
+          applyConversation(d.conversation);
           const fresh = d.messages || [];
           merge(fresh);
           if (loaded.current && fresh.some((m) => m.sender !== "contact")) emit("reply");
@@ -324,7 +376,7 @@ function App({ cfg, store }) {
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = session ? el.scrollHeight : 0;
-  }, [messages.length, open, !!session]);
+  }, [messages.length, open, !!session, askEmail]);
 
   // Preview: the conversation lives only in this window, with one sample reply.
   const fake = (body) => ({ id: "p" + ++tmp.current, sender: "contact", body, created_at: new Date().toISOString() });
@@ -422,6 +474,24 @@ function App({ cfg, store }) {
     sendFile(file, caption, tempId);
   };
 
+  const askPerson = () => {
+    setAsking(true);
+    setError("");
+    api(cfg, "conversations/" + session.id + "/person", { method: "POST", token: session.token, body: { after: lastId.current } })
+      .then((d) => {
+        applyConversation(d.conversation);
+        merge(d.messages);
+        emit("person_requested");
+        if (inputRef.current) inputRef.current.focus(); // The button is gone.
+      })
+      .catch((e) => {
+        if (e.code === "bcs_person_told") return setPerson(false); // Asked in another tab.
+        if (e.status === 403) return resetSession();
+        setError(errorText(e));
+      })
+      .finally(() => setAsking(false));
+  };
+
   const retry = (m) => {
     setMessages((cur) => cur.map((x) => (x.id === m.id ? Object.assign({}, x, { pending: true, failed: false }) : x)));
     if (m.file) sendFile(m.file, m.files.auto_body ? "" : m.body, m.id);
@@ -452,9 +522,18 @@ function App({ cfg, store }) {
           setRated(true); setRating(r); emit("rated", { rating: r });
         } }) : null,
       rated ? h("p", { class: "note", role: "status" }, cfg.i18n.rateThanks) : null,
+      session && askEmail && !session.noEmail && !emailSaved && status !== "resolved" && !preview
+        ? h(EmailAsk, { key: "email" + session.id, cfg, session, onDone: (saved) => {
+          if (saved) return setEmailSaved(true);
+          updateSession({ noEmail: 1 });
+          setSession(Object.assign({}, session, { noEmail: 1 }));
+        } }) : null,
+      emailSaved ? h("p", { class: "note", role: "status" }, text(cfg, "emailSaved")) : null,
       session && !preview && messages.some((m) => m.sender === "agent" && typeof m.id === "number")
         ? h(TranscriptLink, { key: session.id, cfg, session, emit }) : null,
       !session ? h(PreChat, { key: "pre" + prefillRev, cfg, away, onStart: start, error, busy, initial: store.prefill }) : null),
+    session && person && status !== "resolved" && !preview ? h("div", { class: "person" },
+      h("button", { type: "button", class: "person-btn", disabled: asking, onClick: askPerson }, text(cfg, "person"))) : null,
     session ? h("form", { class: "composer", onSubmit: send },
       error ? h("p", { class: "error", role: "alert" }, error) : null,
       cfg.uploads && !preview ? h("label", { class: "attach", title: cfg.i18n.attach },
