@@ -10,6 +10,7 @@
 use ThemeAtelier\BetterChatSupport\Chat\Attachments;
 use ThemeAtelier\BetterChatSupport\Chat\Blocklist;
 use ThemeAtelier\BetterChatSupport\Chat\Chat;
+use ThemeAtelier\BetterChatSupport\Chat\Hours;
 use ThemeAtelier\BetterChatSupport\Chat\Schema;
 use ThemeAtelier\BetterChatSupport\Chat\Store;
 use ThemeAtelier\BetterChatSupport\Chat\Widget;
@@ -585,6 +586,71 @@ $check(403 === $call('GET', '/inbox/departments')->get_status(), 'subscriber can
 wp_set_current_user($prev);
 update_option('bcs_chat_settings', $s0);
 wp_delete_user($agent);
+
+echo "Talk to a person, and the email question (3.2)\n";
+wp_set_current_user(0);
+$fresh_ip();
+add_filter('better_chat_support_live_chat_enabled', '__return_true');
+remove_all_filters('better_chat_support_new_conversation_limit');
+remove_all_filters('better_chat_support_visitor_conversation'); // Without the Pro add-on, if it is active here.
+remove_all_actions('better_chat_support_person_requested');
+$r     = $call('POST', '/chat/conversations', ['message' => 'Hi, a question']);
+$p     = $r->get_data();
+$route = '/chat/conversations/' . $p['conversation']['id'];
+$auth  = ['X-BCS-Token' => $p['token']];
+$check(false === $p['conversation']['person'] && false === $p['conversation']['ask_email'], 'without an assistant the chat offers neither');
+$check(409 === $call('POST', $route . '/person', [], $auth)->get_status(), 'asking for a person is refused when nobody answers automatically');
+$check(409 === $call('POST', $route . '/email', ['email' => 'v@example.com'], $auth)->get_status(), 'so is leaving an email address');
+$asked = 0;
+$offer = function ($data) {
+    return array_merge($data, ['person' => true, 'ask_email' => true]);
+};
+add_filter('better_chat_support_visitor_conversation', $offer);
+add_action('better_chat_support_person_requested', function ($c) use (&$asked) {
+    $asked++;
+    Store::add_message((int) $c['id'], 'bot', 'A person will come.');
+});
+$check(403 === $call('POST', $route . '/person', [], ['X-BCS-Token' => str_repeat('b', 64)])->get_status() && 0 === $asked, 'a wrong token cannot ask for a person');
+$r = $call('POST', $route . '/person', ['after' => $p['messages'][0]['id']], $auth);
+$d = $r->get_data();
+$check(200 === $r->get_status() && 1 === $asked && ['A person will come.'] === array_column($d['messages'], 'body') && isset($d['conversation']['status']), 'the add-on is told once, and the answer has only the new messages');
+$check(400 === $call('POST', $route . '/email', ['email' => 'nope'], $auth)->get_status(), 'a bad email address is refused');
+$check(200 === $call('POST', $route . '/email', ['email' => 'visitor@example.com'], $auth)->get_status(), 'an email address is saved');
+$contact = Store::get_contact((int) Store::get_conversation_by_uuid($p['conversation']['id'])['contact_id']);
+$check('visitor@example.com' === $contact['email'], '…on the contact');
+$check(400 === $call('POST', $route . '/email', ['email' => 'other@example.com'], $auth)->get_status() && 'visitor@example.com' === Store::get_contact((int) $contact['id'])['email'], 'and is never replaced');
+Store::update_conversation((int) Store::get_conversation_by_uuid($p['conversation']['id'])['id'], ['status' => 'spam']);
+$check(200 === $call('POST', $route . '/person', [], $auth)->get_status() && 1 === $asked, 'a chat marked as spam gets a quiet answer');
+remove_filter('better_chat_support_visitor_conversation', $offer);
+remove_all_actions('better_chat_support_person_requested');
+
+echo "Business hours on the server (3.2)\n";
+$at    = function (string $time) {
+    return new DateTimeImmutable($time, new DateTimeZone('UTC'));
+};
+$hours = [];
+foreach (['monday', 'tuesday', 'wednesday', 'thursday', 'friday'] as $day) {
+    $hours['availablity-' . $day] = ['from' => '09:00', 'to' => '17:00'];
+}
+$hours['availablity-saturday'] = $hours['availablity-sunday'] = ['from' => '00:00', 'to' => '00:00'];
+$keep_format = get_option('time_format');
+update_option('time_format', 'H:i');
+update_option('bcs_chat_settings', array_merge(ThemeAtelier\BetterChatSupport\Chat\Settings::get(), ['hours' => $hours, 'timezone' => 'Europe/Berlin']));
+$check(Hours::is_open($at('2027-01-04 08:00')) && ! Hours::is_open($at('2027-01-04 07:59')) && ! Hours::is_open($at('2027-01-04 16:00')), 'open from 9:00 to 17:00 in Berlin, closed at the end time');
+$check('today at 09:00 (CET)' === Hours::back_label($at('2027-01-04 05:00')), 'before opening: today');
+$check('tomorrow at 09:00 (CET)' === Hours::back_label($at('2027-01-04 20:00')), 'after closing: tomorrow');
+$check('on Monday at 09:00 (CET)' === Hours::back_label($at('2027-01-08 20:00')), 'Friday evening: on Monday, over two closed days');
+$check('' === Hours::back_label($at('2027-01-04 10:00')), 'nothing to say while open');
+$check('tomorrow at 09:00 (CEST)' === Hours::back_label($at('2027-03-28 12:00')), 'the day the clocks change');
+update_option('bcs_chat_settings', array_merge(ThemeAtelier\BetterChatSupport\Chat\Settings::get(), ['hours' => [], 'timezone' => '']));
+$check(Hours::is_open($at('2027-01-04 03:00')) && Hours::is_open($at('2027-01-04 23:59:30')), 'no hours set: always open');
+$never = array_fill_keys(array_keys($hours), ['from' => '00:00', 'to' => '00:00']);
+update_option('bcs_chat_settings', array_merge(ThemeAtelier\BetterChatSupport\Chat\Settings::get(), ['hours' => $never, 'timezone' => '+06:00']));
+$check(! Hours::is_open($at('2027-01-04 03:00')) && '' === Hours::back_label($at('2027-01-04 03:00')), 'closed every day: no opening time to promise');
+update_option('bcs_chat_settings', array_merge(ThemeAtelier\BetterChatSupport\Chat\Settings::get(), ['hours' => $hours]));
+$check('today at 09:00 (UTC+06:00)' === Hours::back_label($at('2027-01-04 01:00')), 'an offset as the time zone');
+update_option('time_format', $keep_format);
+delete_option('bcs_chat_settings');
 
 echo "Rate limits\n";
 $fresh_ip();

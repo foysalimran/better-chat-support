@@ -5,7 +5,7 @@ Donate Link: https://betterchatsupport.com/
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.2
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,12 @@ Only if **Clean-up Data on Deletion** is on in **Better Chat Support → Setting
 8. The built-in analytics dashboard.
 
 == Changelog ==
+= 3.2.0 – 25 January, 2027 =
+* New: "Talk to a person" button in the chat while the AI assistant (Pro) is answering. A click stops the assistant and alerts your team.
+* New: When the assistant passes a question to your team and the visitor left no email address, the chat asks for one, so your answer can reach them.
+* New: Live Chat → AI Assistant lists the questions the assistant couldn't answer. Type the answer once and it joins the assistant's FAQ (Pro).
+* New: For developers: the `better_chat_support_visitor_conversation` filter and the `better_chat_support_person_requested` action.
+
 = 3.1.2 – 23 December, 2026 =
 * Improved: The setup wizard asks where visitors should chat with you, on your site (live chat) or in Messenger, and sets up the one you choose.
 * Improved: You can paste your m.me or facebook.com link as the Facebook ID. It is saved as your page username or ID.
@@ -412,6 +418,9 @@ Only if **Clean-up Data on Deletion** is on in **Better Chat Support → Setting
 * Initial release
 
 == Upgrade Notice ==
+= 3.2.0 =
+For sites with the AI assistant (Pro): a "Talk to a person" button, and a list of questions the assistant couldn't answer. Update Better Chat Support Pro to 3.2.0 too.
+
 = 3.1.2 =
 A better setup wizard for new sites, Facebook links accepted as the Facebook ID, and lighter admin screens. Your settings stay as they are.
 

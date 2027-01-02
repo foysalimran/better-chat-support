@@ -91,13 +91,24 @@ class Format
 
     public static function conversation_for_visitor(array $c): array
     {
-        return [
+        $data = [
             'id'             => $c['uuid'],
             'status'         => $c['status'],
             'unread'         => (int) $c['unread_contact'],
             'last_message_id' => (int) $c['last_message_id'],
             'rating'         => Store::rating_label($c['rating'] ?? null),
+            'person'         => false, // Show "Talk to a person" (an assistant is answering). @since 3.2.0
+            'ask_email'      => false, // Ask for an email address, so the team's answer can reach the visitor. @since 3.2.0
         ];
+        /**
+         * Filter what the chat window knows about its conversation. An add-on that
+         * answers automatically sets `person` and `ask_email` here.
+         *
+         * @param array $data Visitor-facing data; never put anything private here.
+         * @param array $c    Conversation row.
+         * @since 3.2.0
+         */
+        return (array) apply_filters('better_chat_support_visitor_conversation', $data, $c);
     }
 
     public static function conversation_for_agent(array $c): array
